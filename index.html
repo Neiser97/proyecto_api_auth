@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN BURGER - Autenticación Compacta</title>
+    <style>
+        /* COLORES URBAN BURGER (Adaptados al estilo Admin: Negro y Dorado/Amarillo) */
+        :root {
+            --color-primary: #FFC107; /* Amarillo/Dorado (Acento principal) */
+            --color-secondary: #E53935; /* Rojo (Para diferenciar botones) */
+            --color-dark: #212121; /* Negro/Gris Oscuro (Fondo de la caja) */
+            --color-background: #000000; /* Negro Puro (Fondo de la página) */
+            --color-text-light: #FFFFFF;
+            --color-input-bg: #424242; /* Gris oscuro para inputs */
+        }
+
+        body { 
+            font-family: 'Arial', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            /* Importante: Mínima altura para centrar verticalmente, pero sin forzar a una altura fija */
+            min-height: 100vh; 
+            background-color: var(--color-background); 
+        }
+        
+        .screen { 
+            background: var(--color-dark); 
+            padding: 25px 30px; /* Reducimos el padding */
+            border-radius: 10px; 
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.9); 
+            width: 300px; /* Ancho fijo para que no sea muy grande */
+            text-align: center; 
+            margin: 15px; /* Margen reducido */
+            border: 4px solid var(--color-primary); /* Borde más delgado */
+            transition: all 0.3s ease-in-out;
+            /* Se elimina el transform: rotate() */
+        }
+        
+        .screen:hover {
+            transform: scale(1.02); /* Solo un pequeño efecto de zoom, más sutil */
+        }
+        
+        .hidden { display: none; }
+
+        /* Títulos */
+        h2, h3 { 
+            color: var(--color-primary); 
+            margin-bottom: 20px; /* Espacio reducido */
+            font-weight: 900;
+            letter-spacing: 1px;
+            font-size: 1.5em; /* Tamaño de fuente más controlada */
+        }
+        
+        /* Logo y Texto */
+        .logo { font-size: 50px; color: var(--color-primary); margin-bottom: 5px; }
+        .logo-text { color: var(--color-primary); font-weight: 900; letter-spacing: 2px; margin-bottom: 20px; font-size: 1.2em; }
+        .logo-text span { color: var(--color-secondary); }
+
+        /* Estilos de Formulario */
+        label { display: block; text-align: left; margin-top: 10px; margin-bottom: 5px; font-weight: bold; color: var(--color-text-light); }
+        input[type="text"], input[type="password"] { 
+            width: 100%; 
+            padding: 10px; /* Padding reducido */
+            margin-bottom: 10px; 
+            border: none; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            background-color: var(--color-input-bg); 
+            color: var(--color-text-light); 
+        }
+        
+        /* Botones */
+        button { 
+            width: 100%; 
+            padding: 12px; /* Padding reducido */
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold; 
+            margin-top: 10px; 
+            transition: all 0.2s; 
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); /* Sombra 3D más pequeña */
+        }
+        .btn-primary { 
+            background-color: var(--color-primary); 
+            color: var(--color-dark); 
+        }
+        .btn-secondary { 
+            background-color: var(--color-secondary); 
+            color: var(--color-text-light); 
+        }
+        .btn-primary:hover { background-color: #FFD54F; transform: translateY(1px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+        .btn-secondary:hover { background-color: #C62828; transform: translateY(1px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+
+        /* Mensajes de feedback */
+        #mensaje { margin-top: 15px; padding: 8px; border-radius: 4px; font-weight: bold; font-size: 0.9em; }
+        .success { background-color: #1B5E20; color: var(--color-text-light); } 
+        .error { background-color: var(--color-secondary); color: var(--color-text-light); } 
+
+        /* Estilos de pantallas de éxito/bienvenida */
+        .success-screen h3 { font-size: 2em; }
+        .success-screen p { font-size: 1.2em; color: var(--color-text-light); margin-bottom: 20px; }
+        .icon-arrow { font-size: 20px; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="authScreen" class="screen">
+        <h2>ACCESO URBAN BURGER</h2>
+        <div class="logo">🍔</div>
+        <div class="logo-text">URBAN <span>BURGER</span></div>
+        
+        <form id="authForm">
+            <label for="usuario">Usuario:</label>
+            <input type="text" id="usuario" required>
+
+            <label for="contrasena">Contraseña:</label>
+            <input type="password" id="contrasena" required>
+
+            <button type="button" class="btn-primary" onclick="handleAuth('login')">
+                <i class="icon">➡️</i> Ingresar
+            </button>
+            <button type="button" class="btn-secondary" onclick="handleAuth('register')">
+                Registrar Nuevo Usuario
+            </button>
+        </form>
+        <div id="mensaje" class="hidden"></div>
+    </div>
+
+    <div id="registerSuccessScreen" class="screen hidden success-screen">
+        <div class="logo">🍔</div>
+        <div class="logo-text">URBAN <span>BURGER</span></div>
+        <h3>¡REGISTRADO!</h3>
+        <p>Tu cuenta ha sido creada exitosamente.</p>
+        <button type="button" class="btn-primary" onclick="showScreen('authScreen')">
+            <span class="icon-arrow">⬅️</span> Regresar al Inicio
+        </button>
+    </div>
+
+    <div id="welcomeScreen" class="screen hidden success-screen">
+        <div class="logo">🍔</div>
+        <div class="logo-text">URBAN <span>BURGER</span></div>
+        <h3>¡BIENVENIDO!</h3>
+        <p style="font-size: 1.2em;">Disfruta la experiencia Urban Burger.</p>
+        <button type="button" class="btn-secondary" onclick="showScreen('authScreen')">
+            Cerrar Sesión
+        </button>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost/proyecto_api_auth/';
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            document.getElementById('mensaje').classList.add('hidden'); 
+        }
+        
+        showScreen('authScreen');
+
+        async function handleAuth(action) {
+            const usuario = document.getElementById('usuario').value;
+            const contrasena = document.getElementById('contrasena').value;
+            const mensajeDiv = document.getElementById('mensaje');
+            
+            if (!usuario || !contrasena) {
+                mensajeDiv.className = 'error';
+                mensajeDiv.textContent = 'Por favor, ingrese usuario y contraseña.';
+                mensajeDiv.classList.remove('hidden');
+                return;
+            }
+
+            const datos = {
+                usuario: usuario,
+                "contraseña": contrasena 
+            };
+
+            const url = BASE_URL + (action === 'login' ? 'login.php' : 'register.php');
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                const data = await response.json();
+                mensajeDiv.classList.remove('hidden'); 
+
+                if (response.ok) {
+                    mensajeDiv.className = 'success';
+                    mensajeDiv.textContent = data.mensaje || "Operación exitosa.";
+
+                    if (action === 'register') {
+                        setTimeout(() => showScreen('registerSuccessScreen'), 1000);
+                    } else if (action === 'login') {
+                        setTimeout(() => showScreen('welcomeScreen'), 1000);
+                    }
+                } else {
+                    mensajeDiv.className = 'error';
+                    mensajeDiv.textContent = data.error || "Ocurrió un error desconocido.";
+                }
+
+            } catch (error) {
+                mensajeDiv.className = 'error';
+                mensajeDiv.textContent = 'Error de conexión: Verifica que XAMPP esté corriendo.';
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
